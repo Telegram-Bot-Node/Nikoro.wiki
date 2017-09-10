@@ -4,39 +4,59 @@ Plugins are classes that listen to specific events from the Telegram API.
 
 ## General structure
 
->See the architecture diagrams in this folder for an overview of how plugins communicate with the other components.
+>See the architecture diagram in this folder for an overview of how plugins communicate with the other components.
 
 ```js
-import Plugin from "../Plugin";
-import Util from "../Util";
-import foo from "bar";
+const Plugin = require("../Plugin");
 
-export default class MyPlugin extends Plugin {
+module.exports = class MyPlugin extends Plugin {
+	// Information about your plugin.
 	static get plugin() {
 		return {
 			name: "MyPlugin",
-			description: "...",
-			help: "...",
-			needs: {
-				/* ... */
-			}
+			description: "It does things.",
+			help: "Try saying 'Hello!', or using the /hello command."
 		}
 	}
 
-	start() { // Optional
-		foo.start();
+	// Optional: initialize the plugin. Gets passed the bot configuration, and the auth API object.
+	start(config, auth) {
 	}
 
-	stop() { // Optional
+	// Optional: stop the plugin.
+	stop() {
 		foo.stop();
 	}
 
-	check() { // Optional
-		assert(foo.alright, "Couldn't load the module 'foo'!");
-	}
+	// An object, mapping commands to their handlers.
+	// Handlers can return a string, representing a text reply.
+    get commands() { return {
+        hello: ({args, message}) => {
+        	// Args is an array of arguments passed by the user (eg. `/foo bar` would have args = ["bar"])
+        	// Message is the message that triggered the handler
 
+        	return "Heyo!";
+    }; }
+
+    // Alternatively, you can use the more powerful (but somewhat more verbose) onCommand listener.
+    // It is useful when you need access to the "reply" function, eg. to send pictures or to reply asynchronously.
+    onCommand({message, command, args}, reply) {
+    	if (command === "hello") {
+    		reply({
+    			type: "text",
+    			text: "Heyo!";
+			});
+    	}
+    }
+
+	// Called when a message is received.
 	onText(message, reply) {
-		/* ... */
+		if (message === "Hello!") {
+			reply({
+				type: "text",
+				text: "Hi!"
+			});
+		}
 	}
 
 	onPhoto(message, reply) {
@@ -53,9 +73,6 @@ Every plugin must provide some data about itself, using the `plugin` getter. It 
  * `name`, mandatory
  * `description`, a short description of what the plugin does (recommended)
  * `help`, the help text to be shown when the user runs `/help myPlugin` (recommended)
- * `needs`, an object documenting special features required by the plugin
-   * `database`, if the plugin requires persistent state.
-   > You can store persistent state in the Redis database using `this.db`. For instance, `this.db.foo = "bar"`.
  * `visibility`, either `Plugin.Visiblity.VISIBLE` (the default) or `Plugin.Visibility.HIDDEN`. You probably won't need this.
  * `type`, a bitmask of `Plugin.Type.NORMAL`, `.INLINE` (whether the plugin can be used in inline mode), `.PROXY` (whether the plugin acts as a proxy, see below), and `.SPECIAL` (for internal usage). The default is `.NORMAL`.
 
@@ -74,7 +91,5 @@ These (optional) functions are called when a message of their type is received. 
 ## Proxy
 
 If a plugin is registered as a proxy (the bitmask `type` contains the bit `Plugin.Type.PROXY`), this method is called on every incoming message. It returns an ES6 Promise.
- * If the Proxy *approves* the message, it returns a Promise that resolves to the `message` object.
- * If the Proxy *rejects* the message, it returns a Promise that rejects. It will cause the message not to be passed along the plugin chain.
-
->Note that while in theory you could rewrite the message before passing it to `Promise.resolve`, doing so is *undefined behaviour*.
+ * If the Proxy *approves* the message, it must return Promise.resolve().
+ * If the Proxy *rejects* the message, it returns a Promise.reject(). It will cause the message not to be passed along the plugin chain.
