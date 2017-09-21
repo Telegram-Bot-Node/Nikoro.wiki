@@ -64,7 +64,7 @@ module.exports = class MyPlugin extends Plugin {
 	}
 
 	/* ... */
-}
+}```
 
 ## Metadata
 
