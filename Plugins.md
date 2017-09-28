@@ -30,20 +30,20 @@ module.exports = class MyPlugin extends Plugin {
 
 	// An object, mapping commands to their handlers.
 	// Handlers can return a string, representing a text reply.
-    get commands() { return {
-        hello: ({args, message}) => {
-        	// Args is an array of arguments passed by the user (eg. `/foo bar` would have args = ["bar"])
-        	// Message is the message that triggered the handler
+	get commands() { return {
+		hello: ({args, message}) => {
+			// Args is an array of arguments passed by the user (eg. `/foo bar` would have args = ["bar"])
+			// Message is the message that triggered the handler
 
-        	return "Heyo!";
-    }; }
+			return "Heyo!";
+	}; }
 
-    // Alternatively, you can use the more verbose onCommand listener.
-    onCommand({message, command, args}) {
-    	if (command === "hello") {
-    		this.sendMessage(message.chat.id, "Heyo!");
-    	}
-    }
+	// Alternatively, you can use the more verbose onCommand listener.
+	onCommand({message, command, args}) {
+		if (command === "hello") {
+			this.sendMessage(message.chat.id, "Heyo!");
+		}
+	}
 
 	// Called when a message is received.
 	onText({message}) {
