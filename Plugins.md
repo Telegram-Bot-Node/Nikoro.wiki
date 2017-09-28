@@ -60,7 +60,16 @@ module.exports = class MyPlugin extends Plugin {
 }
 ```
 
->**Common pitfall!** 
+>**Common pitfall!** To reply to messages, you use `this.sendMessage(...)`. However, note that inside `function() {...}` blocks, `this` does not refer to the plugin. So, **you must use arrow functions in callbacks**. For instance:
+
+```js
+onCommand({message, command, args}) {
+	if (command !== "reddit") return;
+	// Do NOT use function(err, request) { ... }!
+	request("https://reddit.com/...", (err, request) => {
+		this.sendMessage(message.chat.id, ...)
+	});
+```
 
 ## Metadata
 
