@@ -38,34 +38,29 @@ module.exports = class MyPlugin extends Plugin {
         	return "Heyo!";
     }; }
 
-    // Alternatively, you can use the more powerful (but somewhat more verbose) onCommand listener.
-    // It is useful when you need access to the "reply" function, eg. to send pictures or to reply asynchronously.
-    onCommand({message, command, args}, reply) {
+    // Alternatively, you can use the more verbose onCommand listener.
+    onCommand({message, command, args}) {
     	if (command === "hello") {
-    		reply({
-    			type: "text",
-    			text: "Heyo!";
-			});
+    		this.sendMessage(message.chat.id, "Heyo!");
     	}
     }
 
 	// Called when a message is received.
-	onText(message, reply) {
+	onText({message}) {
 		if (message === "Hello!") {
-			reply({
-				type: "text",
-				text: "Hi!"
-			});
+			this.sendMessage(message.chat.id, "Hi!");
 		}
 	}
 
-	onPhoto(message, reply) {
+	onPhoto({message}) {
 		/* ... */
 	}
 
 	/* ... */
 }
 ```
+
+>**Common pitfall!** 
 
 ## Metadata
 
