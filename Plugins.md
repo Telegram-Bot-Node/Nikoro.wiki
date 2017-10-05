@@ -19,8 +19,12 @@ module.exports = class MyPlugin extends Plugin {
 		}
 	}
 
-	// Optional: initialize the plugin. Gets passed the bot configuration, and the auth API object.
-	start(config, auth) {
+	// Optional: initialize the plugin. Gets passed the event listener, the bot object, the bot configuration, and the auth API object.
+	// You shouldn't need direct access to the event listener or the bot object.
+	constructor(listener, bot, config, auth) {
+		super(listener, bot, config, auth);
+
+		/* ... */
 	}
 
 	// Optional: stop the plugin.
@@ -81,11 +85,11 @@ Every plugin must provide some data about itself, using the `plugin` getter. It 
  * `visibility`, either `Plugin.Visiblity.VISIBLE` (the default) or `Plugin.Visibility.HIDDEN`. You probably won't need this.
  * `type`, a bitmask of `Plugin.Type.NORMAL`, `.INLINE` (whether the plugin can be used in inline mode), `.PROXY` (whether the plugin acts as a proxy, see below), and `.SPECIAL` (for internal usage). The default is `.NORMAL`.
 
-## Start, stop
+## Constructor, stop
 
-`start` and `stop` are optional methods, which take no arguments and need not return anything.
+It is optional to add a `constructor` (which must always call `start`!) or a `stop` method,
 
-If the plugin is in an invalid state (for instance, a token is invalid), or an issue occurs while initialising the plugin, `start` must throw an error. This will cause the plugin not to be loaded.
+If the plugin is in an invalid state (for instance, a token is invalid), or an issue occurs while initialising the plugin, `constructor` must throw an error. This will cause the plugin not to be loaded.
 
 ## onText, onPhoto, ...
 
