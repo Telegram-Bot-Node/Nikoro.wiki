@@ -99,6 +99,31 @@ These (optional) functions are called when a message of their type is received. 
 
 ## Proxy
 
-If a plugin is registered as a proxy (the bitmask `type` contains the bit `Plugin.Type.PROXY`), this method is called on every incoming message. It returns an ES6 Promise.
+If a plugin is registered as a proxy (`get plugin()` contains `isProxy: true`), the `proxy` method is called on every incoming message. It returns an ES6 Promise.
  * If the Proxy *approves* the message, it must return Promise.resolve().
  * If the Proxy *rejects* the message, it returns a Promise.reject(). It will cause the message not to be passed along the plugin chain.
+
+Example:
+
+```
+class Antiflood extends Plugin {
+    static get plugin() {
+        return {
+            name: "Antiflood",
+            description: "Automatically ignore spamming users",
+            help: "...",
+            isProxy: true
+        };
+    }
+
+    proxy(eventName, message) {
+        if (this.isFlood(message))
+            return Promise.reject("flood");
+        return Promise.resolve();
+    }
+
+    isFlood(message) {
+        /* ... */
+    }
+}
+```
