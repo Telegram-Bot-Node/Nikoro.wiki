@@ -105,7 +105,7 @@ If a plugin is registered as a proxy (`get plugin()` contains `isProxy: true`), 
 
 Example:
 
-```
+```js
 class Antiflood extends Plugin {
     static get plugin() {
         return {
